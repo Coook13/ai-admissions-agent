@@ -1,0 +1,13 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+*.json
+!.env.example
+!scripts/creative_loop/schools.json
+!tests/**/*.json
+.pytest_cache/
+
+# per-run ad output
+ads/

@@ -1,0 +1,18 @@
+{
+  "default": "northgate",
+  "schools": {
+    "northgate": {
+      "name": "โรงเรียนนอร์ธเกต",
+      "name_en": "Northgate International School",
+      "location": "กรุงเทพฯ",
+      "grades": "อนุบาล – ป.6",
+      "differentiators": [
+        "เรียนสองภาษา ไทย–อังกฤษ",
+        "ห้องเรียนขนาดเล็ก ครูดูแลใกล้ชิด",
+        "บรรยากาศอบอุ่น เหมือนครอบครัว",
+        "รับนักเรียนจำกัด"
+      ],
+      "logo_canva_asset_id": ""
+    }
+  }
+}

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Admissions Agent — Creative Loop</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: #0f1419; color: #e1e4e8; padding: 24px; }
+  h1 { margin: 0 0 8px; font-size: 24px; }
+  .sub { color: #888; margin-bottom: 24px; font-size: 14px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 1200px; }
+  .panel { background: #1a1f26; border: 1px solid #2d333b; border-radius: 8px; padding: 20px; }
+  .panel h2 { margin: 0 0 16px; font-size: 16px; color: #58a6ff; }
+  label { display: block; font-size: 13px; color: #aaa; margin-bottom: 4px; margin-top: 12px; }
+  input, textarea { width: 100%; padding: 8px 10px; background: #0d1117; border: 1px solid #30363d; color: #e1e4e8; border-radius: 4px; font: inherit; }
+  textarea { resize: vertical; min-height: 60px; }
+  button { background: #238636; color: white; border: none; padding: 12px 24px; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 20px; }
+  button:disabled { opacity: 0.5; cursor: wait; }
+  button.secondary { background: #30363d; }
+  button.danger { background: #da3633; }
+  .designs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px; max-width: 1200px; }
+  .design-card { background: #1a1f26; border: 2px solid #2d333b; border-radius: 8px; overflow: hidden; cursor: pointer; transition: border-color .2s; }
+  .design-card.selected { border-color: #58a6ff; }
+  .design-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; background: #0d1117; }
+  .design-card.placeholder img { background: linear-gradient(135deg, #2d333b 25%, #1a1f26 25%, #1a1f26 50%, #2d333b 50%, #2d333b 75%, #1a1f26 75%); background-size: 20px 20px; }
+  .design-meta { padding: 12px; font-size: 12px; }
+  .design-meta .angle { color: #58a6ff; font-weight: 600; text-transform: uppercase; font-size: 10px; margin-bottom: 6px; }
+  .design-meta .headline { font-weight: 600; margin-bottom: 4px; color: #e1e4e8; }
+  .design-meta .primary { color: #999; }
+  .design-meta .err { color: #f85149; }
+  .controls { margin-top: 24px; max-width: 1200px; display: flex; gap: 12px; align-items: center; }
+  .round-info { color: #888; font-size: 13px; margin-left: auto; }
+  .loading { color: #58a6ff; padding: 24px; text-align: center; }
+</style>
+</head>
+<body>
+
+<h1>AI Admissions Agent — Creative Loop</h1>
+<div class="sub">Generate 6 ad designs → pick favorites → iterate → finalize 3</div>
+
+<div id="form-view">
+  <div class="form-grid">
+    <div class="panel">
+      <h2>Factual context</h2>
+      <label>Event name</label>
+      <input id="event_name" value="Open House — May 15">
+      <label>Date</label>
+      <input id="date" value="2026-05-15">
+      <label>Time</label>
+      <input id="time" value="09:00–12:00">
+      <label>Location</label>
+      <input id="location" value="โรงเรียนนอร์ธเกต">
+      <label>Capacity</label>
+      <input id="capacity" value="30 ครอบครัว">
+      <label>Activities</label>
+      <textarea id="activities">ทัวร์โรงเรียน, พบคุณครู, กิจกรรมเด็ก</textarea>
+      <label>CTA URL ref param</label>
+      <input id="cta_url_ref" value="fb-openhouse-may">
+    </div>
+    <div class="panel">
+      <h2>Aesthetic direction</h2>
+      <label>Theme</label>
+      <input id="theme" value="warm, family, soft pastels">
+      <label>Mood</label>
+      <input id="mood" value="welcoming, hopeful">
+      <label>Color hint</label>
+      <input id="color_hint" value="cream + sage green">
+      <label>Background image subject</label>
+      <textarea id="image_subject">happy children in a sunlit Thai classroom, soft natural lighting, warm tones</textarea>
+    </div>
+  </div>
+  <button onclick="startGenerate()">Generate 6 designs</button>
+</div>
+
+<div id="loading-view" style="display:none" class="loading">
+  Generating designs... (Claude copy + HTML render — usually 30–90s)
+</div>
+
+<div id="results-view" style="display:none">
+  <div class="designs" id="designs-grid"></div>
+  <div class="controls">
+    <button onclick="iterate()">Iterate (regenerate from picks)</button>
+    <button class="secondary" onclick="finalize()">Finalize selected 3</button>
+    <button class="danger" onclick="reset()">Start over</button>
+    <span class="round-info" id="round-info"></span>
+  </div>
+</div>
+
+<script>
+let SESSION_ID = null;
+let SELECTED = new Set();
+
+function getPayload() {
+  return {
+    event_name: document.getElementById("event_name").value,
+    factual: {
+      date: document.getElementById("date").value,
+      time: document.getElementById("time").value,
+      location: document.getElementById("location").value,
+      capacity: document.getElementById("capacity").value,
+      activities: document.getElementById("activities").value,
+      cta_url_ref: document.getElementById("cta_url_ref").value,
+    },
+    aesthetic: {
+      theme: document.getElementById("theme").value,
+      mood: document.getElementById("mood").value,
+      color_hint: document.getElementById("color_hint").value,
+      image_subject: document.getElementById("image_subject").value,
+    },
+  };
+}
+
+async function startGenerate() {
+  show("loading-view");
+  hide("form-view");
+  try {
+    const r = await fetch("/generate", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(getPayload()) });
+    const data = await r.json();
+    SESSION_ID = data.session_id;
+    SELECTED.clear();
+    renderDesigns(data);
+  } catch (e) {
+    alert("Generate failed: " + e);
+    show("form-view"); hide("loading-view");
+  }
+}
+
+async function iterate() {
+  if (SELECTED.size === 0) { alert("Pick at least 1 design first"); return; }
+  show("loading-view"); hide("results-view");
+  try {
+    const r = await fetch("/iterate", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({session_id: SESSION_ID, picks: Array.from(SELECTED)}) });
+    const data = await r.json();
+    SELECTED.clear();
+    renderDesigns(data);
+  } catch (e) {
+    alert("Iterate failed: " + e);
+    show("results-view"); hide("loading-view");
+  }
+}
+
+async function finalize() {
+  if (SELECTED.size !== 3) { alert("Pick exactly 3 designs to finalize"); return; }
+  const r = await fetch("/finalize", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({session_id: SESSION_ID, picks: Array.from(SELECTED)}) });
+  const data = await r.json();
+  if (data.error) { alert(data.error); return; }
+  alert(`Saved ${data.saved_count} designs to ${data.output_dir}`);
+}
+
+function reset() {
+  SESSION_ID = null;
+  SELECTED.clear();
+  show("form-view"); hide("results-view"); hide("loading-view");
+}
+
+function renderDesigns(data) {
+  const grid = document.getElementById("designs-grid");
+  grid.innerHTML = "";
+  data.designs.forEach((d, i) => {
+    const card = document.createElement("div");
+    card.className = "design-card" + (d.error ? " placeholder" : "");
+    card.onclick = () => toggleSelect(i, card);
+    const img = d.image_url ? `<img src="${d.image_url}">` : `<img>`;
+    const err = d.error ? `<div class="err">⚠ ${d.error}</div>` : "";
+    card.innerHTML = `${img}<div class="design-meta"><div class="angle">${d.copy.angle || "—"}</div><div class="headline">${d.copy.headline || ""}</div><div class="primary">${d.copy.primary_text || ""}</div>${err}</div>`;
+    grid.appendChild(card);
+  });
+  document.getElementById("round-info").textContent = `Round ${data.round} · ${data.designs.length} designs · selected ${SELECTED.size}`;
+  show("results-view"); hide("loading-view");
+}
+
+function toggleSelect(i, el) {
+  if (SELECTED.has(i)) { SELECTED.delete(i); el.classList.remove("selected"); }
+  else { SELECTED.add(i); el.classList.add("selected"); }
+  document.getElementById("round-info").textContent = document.getElementById("round-info").textContent.replace(/selected \d+/, `selected ${SELECTED.size}`);
+}
+
+function show(id) { document.getElementById(id).style.display = ""; }
+function hide(id) { document.getElementById(id).style.display = "none"; }
+</script>
+
+</body>
+</html>

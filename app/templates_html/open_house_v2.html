@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>{{ school_name_th }} — เปิดบ้าน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700;800;900&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 1080px;
+    height: 1350px;
+    font-family: 'Prompt', 'IBM Plex Sans Thai', sans-serif;
+    background: #0E2A4F;
+    color: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+  .canvas {
+    width: 1080px;
+    height: 1350px;
+    position: relative;
+    overflow: hidden;
+    background: #0E2A4F;
+  }
+
+  /* ─── HERO ── photo dominates top */
+  .hero {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 760px;
+    overflow: hidden;
+  }
+  .hero img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 280px;
+    background: linear-gradient(to bottom, rgba(14,42,79,0.85) 0%, rgba(14,42,79,0.0) 100%);
+    z-index: 2;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    bottom: -1px; left: 0; right: 0;
+    height: 240px;
+    background: linear-gradient(to bottom, rgba(14,42,79,0) 0%, rgba(14,42,79,0.95) 75%, #0E2A4F 100%);
+  }
+
+  /* ─── BRAND ── integrated with hero, top-left */
+  .brand {
+    position: absolute;
+    top: 50px; left: 60px;
+    display: flex; align-items: center; gap: 22px;
+    z-index: 3;
+  }
+  .brand img.logo {
+    height: 130px; width: auto;
+    filter: drop-shadow(0 4px 14px rgba(0,0,0,0.4));
+  }
+  .brand .id {
+    line-height: 1.1;
+  }
+  .brand .id .th {
+    font-family: 'Prompt', sans-serif;
+    font-weight: 700;
+    font-size: 38px;
+    color: #fff;
+    letter-spacing: -0.5px;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+  }
+  .brand .id .en {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: #C49A2C;
+    margin-top: 6px;
+    text-transform: uppercase;
+  }
+
+  /* ─── KICKER (event tag) ── floats over photo */
+  .event-tag {
+    position: absolute;
+    top: 660px; left: 60px;
+    z-index: 4;
+    background: #C49A2C;
+    color: #0E2A4F;
+    font-family: 'Prompt', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: 1px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+
+  /* ─── BODY ── */
+  .body {
+    position: absolute;
+    top: 730px; left: 0; right: 0; bottom: 0;
+    padding: 50px 60px 50px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .headline {
+    font-family: 'Prompt', sans-serif;
+    font-weight: 700;
+    font-size: 116px;
+    line-height: 0.94;
+    letter-spacing: -3px;
+    margin-bottom: 18px;
+    color: #fff;
+  }
+  .headline .accent { color: #FFD580; }
+
+  .hook {
+    font-family: 'Prompt', sans-serif;
+    font-weight: 400;
+    font-size: 30px;
+    line-height: 1.35;
+    color: #C9D6E8;
+    margin-bottom: 32px;
+    max-width: 920px;
+    border-left: 4px solid #C49A2C;
+    padding-left: 20px;
+  }
+  .hook b { color: #fff; font-weight: 600; }
+
+  /* ─── DETAILS ── 4 rows */
+  .details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 30px;
+    margin-bottom: 30px;
+  }
+  .detail {
+    display: flex; align-items: center; gap: 14px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 23px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: #E6EEF9;
+  }
+  .detail .icon {
+    flex-shrink: 0;
+    width: 42px; height: 42px;
+    background: rgba(196,154,44,0.14);
+    border: 1.5px solid #C49A2C;
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .detail .icon svg {
+    width: 22px; height: 22px;
+    stroke: #C49A2C;
+    fill: none;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ─── FOOT ── */
+  .foot {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .cta {
+    background: #06C755;
+    color: #fff;
+    font-family: 'Prompt', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    padding: 22px 36px;
+    border-radius: 14px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 12px 28px rgba(6,199,85,0.4);
+  }
+  .cta .line-mark {
+    width: 38px; height: 38px;
+    background: #fff;
+    border-radius: 9px;
+    color: #06C755;
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: 17px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qr-block {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .qr-block img {
+    width: 100px; height: 100px;
+    background: #fff;
+    padding: 7px;
+    border-radius: 12px;
+  }
+  .qr-block .info {
+    display: flex; flex-direction: column;
+    line-height: 1.25;
+  }
+  .qr-block .phone {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    color: #fff;
+    letter-spacing: 0.5px;
+  }
+  .qr-block .cap {
+    font-family: 'Prompt', sans-serif;
+    font-size: 17px;
+    color: #B7C8DE;
+    margin-top: 3px;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <div class="hero">
+    <img src="{{ photo_url }}" alt="">
+  </div>
+
+  <div class="brand">
+    <img class="logo" src="{{ logo_url }}" alt="">
+    <div class="id">
+      <div class="th">{{ school_name_th }}</div>
+      <div class="en">EST. {{ est_year }} · {{ school_name_en }}</div>
+    </div>
+  </div>
+
+  <div class="event-tag">{{ kicker }}</div>
+
+  <div class="body">
+    <div class="headline">{{ headline_th|safe }}</div>
+    <div class="hook">{{ hook|safe }}</div>
+
+    <div class="details">
+      <div class="detail">
+        <div class="icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg>
+        </div>
+        <div>{{ date_th }}</div>
+      </div>
+      <div class="detail">
+        <div class="icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12,7 12,12 15.5,14"/></svg>
+        </div>
+        <div>{{ time_th }}</div>
+      </div>
+      <div class="detail">
+        <div class="icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22s7-7 7-13a7 7 0 0 0-14 0c0 6 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        </div>
+        <div>{{ location_th }}</div>
+      </div>
+      <div class="detail">
+        <div class="icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>
+        </div>
+        <div>{{ capacity_th }}</div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div class="cta">
+        <div class="line-mark">L</div>
+        {{ cta_text }}
+      </div>
+      <div class="qr-block">
+        <img src="{{ qr_url }}" alt="">
+        <div class="info">
+          <div class="phone">{{ phone }}</div>
+          <div class="cap">{{ qr_caption }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
